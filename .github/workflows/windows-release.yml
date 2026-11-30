@@ -1,0 +1,49 @@
+name: Windows Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'PicaComic version tag to build (e.g. v5.4.0)'
+        required: true
+        default: 'v5.4.0'
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.version }}
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Enable Windows desktop
+        run: flutter config --enable-windows-desktop
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Windows release
+        run: flutter build windows --release
+
+      - name: Zip the build
+        shell: pwsh
+        run: |
+          $version = "${{ inputs.version }}"
+          Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath "picacomic-$version-windows-x64.zip"
+
+      - name: Create Release and upload zip
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.version }}-windows
+          name: PicaComic ${{ inputs.version }} Windows
+          files: picacomic-${{ inputs.version }}-windows-x64.zip
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
