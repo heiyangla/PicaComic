@@ -14,6 +14,8 @@ jobs:
     # uses <experimental/coroutine>, which VS 18 (windows-latest, MSVC
     # 14.52) rejects as hard error STL1011. windows-2022 still compiles it.
     runs-on: windows-2022
+    permissions:
+      contents: write
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
